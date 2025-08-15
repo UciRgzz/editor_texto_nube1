@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editor en la Nube</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        #editor {
+            width: 80%;
+            height: 300px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+            background: white;
+            text-align: left;
+            overflow-y: auto;
+        }
+        button {
+            margin: 10px;
+            padding: 10px 15px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📝 Editor de Texto en la Nube</h1>
+    <div id="editor" contenteditable="true"></div>
+    <br>
+    <button onclick="guardar()">Guardar</button>
+    <button onclick="cargar()">Cargar</button>
+
+    <script>
+        async function guardar() {
+            const contenido = document.getElementById('editor').innerHTML;
+            const res = await fetch('/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: contenido })
+            });
+            const data = await res.json();
+            alert(data.message);
+        }
+
+        async function cargar() {
+            const res = await fetch('/load');
+            const data = await res.json();
+            document.getElementById('editor').innerHTML = data.content;
+        }
+
+        // Cargar contenido automáticamente al abrir
+        window.onload = cargar;
+    </script>
+
+</body>
+</html>
